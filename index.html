@@ -61,15 +61,64 @@
       pointer-events: none;
     }
 
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #F9F3EB;
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #intro-overlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #typewriter {
+      font-size: clamp(1.5rem, 5vw, 3rem);
+      font-weight: 500;
+      tracking: -0.02em;
+      color: #2C2218;
+      white-space: nowrap;
+    }
+
+    #typewriter .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: #8A7968;
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: blink 0.6s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .hero-hidden { opacity: 0; }
+    .hero-visible {
+      opacity: 1;
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .fade-up { animation: none; opacity: 1; }
       .reveal { transition: none; opacity: 1; transform: none; }
       .project-row:hover { transform: none; }
       #canvas-bg { display: none; }
+      #intro-overlay { display: none; }
+      .hero-hidden { opacity: 1; }
     }
   </style>
 </head>
 <body class="bg-[#F9F3EB] text-[#2C2218] font-sans antialiased selection:bg-[#8A7968]/20 selection:text-[#1A140E]">
+
+  <div id="intro-overlay" aria-hidden="true">
+    <p id="typewriter"><span class="cursor"></span></p>
+  </div>
 
   <canvas id="canvas-bg" aria-hidden="true"></canvas>
 
@@ -88,21 +137,23 @@
     </header>
 
     <!-- Hero -->
-    <section class="min-h-[100svh] flex flex-col justify-center sm:justify-end px-6 sm:px-10 pt-24 sm:pt-0 pb-16 sm:pb-24">
-      <div class="max-w-[68rem] mx-auto w-full">        
-        <h1 class="fade-up text-[clamp(3rem,9vw,7rem)] font-semibold leading-[0.92] tracking-[-0.045em]" style="--stagger:1">
+    <section class="min-h-[100svh] flex flex-col justify-center px-6 sm:px-10 pt-24 sm:pt-0 pb-16 sm:pb-24">
+      <div id="hero-content" class="hero-hidden max-w-[68rem] mx-auto w-full flex flex-col sm:flex-row items-center justify-center gap-10 sm:gap-20">
+        <h1 class="fade-up text-[clamp(3rem,9vw,7rem)] font-semibold leading-[0.92] tracking-[-0.045em] text-center sm:text-left" style="--stagger:0">
           Matthew<br>Swift
         </h1>
-        <p class="fade-up mt-8 sm:mt-12 text-[#9A8A78] text-base sm:text-lg max-w-md leading-relaxed font-light" style="--stagger:3">
-          
-        </p>
+        <div class="fade-up shrink-0" style="animation-delay:3s">
+          <div class="w-56 h-56 sm:w-72 sm:h-72 rounded-full overflow-hidden">
+            <img src="WileyPhoto (Compressed).png" alt="Matthew Swift" class="w-full h-full object-cover object-[center_22%] scale-[2.5]">
+          </div>
+        </div>
       </div>
     </section>
 
     <div class="max-w-[68rem] mx-auto px-6 sm:px-10"><div class="h-px bg-[#E6DBD0]"></div></div>
 
     <!-- Projects -->
-    <section id="work" class="py-20 sm:py-32 px-6 sm:px-10">
+    <section id="work" class="pt-12 sm:pt-16 pb-20 sm:pb-32 px-6 sm:px-10">
       <div class="max-w-[68rem] mx-auto">
         <p class="reveal text-[0.65rem] sm:text-[0.7rem] tracking-[0.2em] uppercase text-[#8A7968] mb-12 sm:mb-16">Selected Work</p>
 
@@ -221,6 +272,38 @@
   </div>
 
   <script>
+    // Typewriter intro
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      var overlay = document.getElementById('intro-overlay');
+      var typewriter = document.getElementById('typewriter');
+      var hero = document.getElementById('hero-content');
+      var text = "Hi! I'm";
+      var i = 0;
+      var speed = 90;
+
+      function type() {
+        if (i < text.length) {
+          typewriter.insertBefore(
+            document.createTextNode(text.charAt(i)),
+            typewriter.querySelector('.cursor')
+          );
+          i++;
+          setTimeout(type, speed);
+        } else {
+          setTimeout(function () {
+            overlay.classList.add('fade-out');
+            hero.classList.remove('hero-hidden');
+            hero.classList.add('hero-visible');
+            setTimeout(function () { overlay.remove(); }, 700);
+          }, 600);
+        }
+      }
+
+      setTimeout(type, 400);
+    })();
+
     // Scroll reveal
     (function () {
       var observer = new IntersectionObserver(function (entries) {
