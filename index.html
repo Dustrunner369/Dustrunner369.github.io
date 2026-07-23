@@ -1,335 +1,581 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Matthew Swift</title>
+
+  <script>
+    (function() {
+      var t = localStorage.getItem('theme');
+      if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+            body: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            paper: {
+              DEFAULT: 'var(--color-paper)',
+              2: 'var(--color-paper-2)',
+              3: 'var(--color-paper-3)',
+            },
+            ink: 'var(--color-ink)',
+            muted: 'var(--color-muted)',
+            rule: 'var(--color-rule)',
+            accent: {
+              DEFAULT: 'var(--color-accent)',
+              ink: 'var(--color-accent-ink)',
+            },
           },
         },
       },
     }
   </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
   <style>
+    :root {
+      --color-paper: oklch(14.08% 0.004 285.75);
+      --color-paper-2: oklch(20.37% 0.006 285.75);
+      --color-paper-3: oklch(27.4% 0.006 285.75);
+      --color-ink: oklch(96.7% 0.003 286);
+      --color-muted: oklch(71.4% 0.013 286);
+      --color-rule: oklch(27.4% 0.006 286);
+      --color-accent: oklch(70% 0.08 250);
+      --color-accent-ink: oklch(15% 0.02 250);
+      --color-focus: oklch(65% 0.12 250);
+      --color-nav-bg: oklch(14.08% 0.004 285.75 / 0.85);
+      --color-backdrop: oklch(0% 0 0 / 0.5);
+      --shadow-modal: 0 24px 80px -16px oklch(0% 0 0 / 0.5);
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-short: 150ms;
+      --dur-med: 300ms;
+    }
+
+    [data-theme="light"] {
+      --color-paper: oklch(98.5% 0.002 248);
+      --color-paper-2: oklch(95.6% 0.003 286);
+      --color-paper-3: oklch(92.2% 0.004 286);
+      --color-ink: oklch(21% 0.006 286);
+      --color-muted: oklch(55.2% 0.014 286);
+      --color-rule: oklch(92.2% 0.004 286);
+      --color-accent: oklch(50% 0.12 250);
+      --color-accent-ink: oklch(98% 0.005 250);
+      --color-focus: oklch(50% 0.15 250);
+      --color-nav-bg: oklch(98.5% 0.002 248 / 0.85);
+      --color-backdrop: oklch(0% 0 0 / 0.25);
+      --shadow-modal: 0 24px 80px -16px oklch(0% 0 0 / 0.12);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+    }
+
     html {
-      scroll-behavior: smooth;
       font-kerning: normal;
+      overflow-x: clip;
     }
 
-    @keyframes fade-up {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
+    body {
+      overflow-x: clip;
+      transition: background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out);
     }
 
-    .fade-up {
-      opacity: 0;
-      animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      animation-delay: calc(var(--stagger, 0) * 100ms);
+    ::selection {
+      background-color: oklch(70% 0.08 250 / 0.2);
+    }
+    [data-theme="light"] ::selection {
+      background-color: oklch(50% 0.12 250 / 0.15);
     }
 
-    .reveal {
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .reveal.is-visible {
-      opacity: 1;
-      transform: translateY(0);
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+      border-radius: 2px;
     }
 
-    .project-row {
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    .skip-link {
+      position: fixed;
+      top: -100%;
+      left: 16px;
+      z-index: 200;
+      padding: 8px 16px;
+      background: var(--color-paper-2);
+      color: var(--color-ink);
+      font-size: 0.875rem;
+      border-radius: 4px;
+      text-decoration: none;
     }
-    @media (hover: hover) {
-      .project-row:hover { transform: translateX(6px); }
-    }
+    .skip-link:focus { top: 16px; }
 
-    #canvas-bg {
+#canvas-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
     }
 
-    #intro-overlay {
+    .nav-inner {
+      transition: background-color var(--dur-med) var(--ease-out),
+                  backdrop-filter var(--dur-med) var(--ease-out);
+    }
+    .nav.is-scrolled .nav-inner {
+      background: var(--color-nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .hero-name {
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-name {
+        clip-path: inset(0 100% 0 0);
+        animation: clip-reveal 0.65s var(--ease-out) 0.1s forwards;
+      }
+      .hero-role {
+        opacity: 0;
+        animation: fade-up 0.45s var(--ease-out) 0.4s forwards;
+      }
+    }
+
+    @keyframes clip-reveal {
+      to { clip-path: inset(0 0 0 0); }
+    }
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .project-row {
+      transition: color var(--dur-short) var(--ease-out),
+                  transform var(--dur-short) var(--ease-out);
+    }
+    @media (hover: hover) {
+      .project-row:hover { transform: translateX(4px); }
+    }
+
+    .toggle-track {
+      display: block;
+      width: 36px;
+      height: 20px;
+      border-radius: 10px;
+      background: var(--color-paper-3);
+      position: relative;
+      cursor: pointer;
+      border: 1px solid var(--color-rule);
+      transition: background-color var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out);
+    }
+    .toggle-thumb {
+      display: block;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--color-muted);
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+    [data-theme="light"] .toggle-thumb {
+      transform: translateX(16px);
+    }
+
+    #project-modal {
       position: fixed;
       inset: 0;
       z-index: 100;
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
-      background: #F9F3EB;
-      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      padding: 1.25rem;
     }
-    #intro-overlay.fade-out {
+    #project-modal.is-open { display: flex; }
+
+    #modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: var(--color-backdrop);
       opacity: 0;
-      pointer-events: none;
+      transition: opacity var(--dur-med) var(--ease-out);
     }
-
-    #typewriter {
-      font-size: clamp(1.5rem, 5vw, 3rem);
-      font-weight: 500;
-      tracking: -0.02em;
-      color: #2C2218;
-      white-space: nowrap;
+    #modal-card {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+      transition: opacity var(--dur-med) var(--ease-out),
+                  transform var(--dur-med) var(--ease-out);
     }
-
-    #typewriter .cursor {
-      display: inline-block;
-      width: 2px;
-      height: 1.1em;
-      background: #8A7968;
-      margin-left: 2px;
-      vertical-align: text-bottom;
-      animation: blink 0.6s step-end infinite;
-    }
-
-    @keyframes blink {
-      50% { opacity: 0; }
-    }
-
-    .hero-hidden { opacity: 0; }
-    .hero-visible {
+    #project-modal.is-visible #modal-backdrop { opacity: 1; }
+    #project-modal.is-visible #modal-card {
       opacity: 1;
-      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-img-area {
+      cursor: pointer;
+    }
+    .modal-img-area img {
+      transition: transform var(--dur-med) var(--ease-out);
+    }
+    .modal-img-area:hover img {
+      transform: scale(1.03);
+    }
+    .modal-img-area::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: oklch(0% 0 0 / 0);
+      transition: background var(--dur-med) var(--ease-out);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .modal-img-area:hover::after {
+      background: oklch(0% 0 0 / 0.25);
+    }
+
+    #img-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      cursor: pointer;
+    }
+    #img-lightbox.is-open { display: flex; }
+    #img-lightbox::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: oklch(0% 0 0 / 0.85);
+      opacity: 0;
+      transition: opacity var(--dur-med) var(--ease-out);
+    }
+    #img-lightbox.is-visible::before { opacity: 1; }
+    #img-lightbox img {
+      position: relative;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      opacity: 0;
+      transform: scale(0.96);
+      transition: opacity var(--dur-med) var(--ease-out),
+                  transform var(--dur-med) var(--ease-out);
+    }
+    #img-lightbox.is-visible img {
+      opacity: 1;
+      transform: scale(1);
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .fade-up { animation: none; opacity: 1; }
-      .reveal { transition: none; opacity: 1; transform: none; }
       .project-row:hover { transform: none; }
       #canvas-bg { display: none; }
-      #intro-overlay { display: none; }
-      .hero-hidden { opacity: 1; }
+      body, .nav-inner, .toggle-track, .toggle-thumb,
+      #modal-backdrop, #modal-card, .modal-img-area::after,
+      #img-lightbox::before, #img-lightbox img { transition: none; }
     }
   </style>
 </head>
-<body class="bg-[#F9F3EB] text-[#2C2218] font-sans antialiased selection:bg-[#8A7968]/20 selection:text-[#1A140E]">
+<body class="bg-paper text-ink font-body antialiased">
 
-  <div id="intro-overlay" aria-hidden="true">
-    <p id="typewriter"><span class="cursor"></span></p>
-  </div>
+  <a href="#main" class="skip-link">Skip to content</a>
 
   <canvas id="canvas-bg" aria-hidden="true"></canvas>
 
-  <div class="relative z-10">
-
-    <!-- Nav -->
-    <header class="fixed top-0 w-full z-50 bg-[#F9F3EB]/80 backdrop-blur-sm">
-      <nav class="max-w-[68rem] mx-auto px-6 sm:px-10 py-5 flex items-center justify-between" aria-label="Main navigation">
+  <header id="nav" class="fixed top-0 left-0 right-0 z-50 nav" role="banner">
+    <div class="nav-inner">
+      <nav class="max-w-[68rem] mx-auto px-6 sm:px-10 py-5 flex items-center justify-between" aria-label="Main">
         <a href="#" class="text-sm font-medium tracking-[-0.01em]">Matthew Swift</a>
-        <ul class="flex gap-7 sm:gap-8 text-[0.65rem] sm:text-[0.7rem] tracking-[0.14em] uppercase text-[#8A7968] list-none m-0 p-0">
-          <li><a href="#work" class="hover:text-[#2C2218] transition-colors duration-300">Work</a></li>
-          <li><a href="#about" class="hover:text-[#2C2218] transition-colors duration-300">About</a></li>
-          <li><a href="#contact" class="hover:text-[#2C2218] transition-colors duration-300">Contact</a></li>
-        </ul>
+        <div class="flex items-center gap-6 sm:gap-8">
+          <ul class="flex gap-5 sm:gap-7 text-sm text-muted">
+            <li><a href="#work" class="hover:text-ink transition-colors duration-150">Work</a></li>
+            <li><a href="#about" class="hover:text-ink transition-colors duration-150">About</a></li>
+            <li><a href="#contact" class="hover:text-ink transition-colors duration-150">Contact</a></li>
+          </ul>
+          <button id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Toggle light mode">
+            <span class="toggle-track">
+              <span class="toggle-thumb"></span>
+            </span>
+          </button>
+        </div>
       </nav>
-    </header>
+    </div>
+  </header>
 
-    <!-- Hero -->
-    <section class="min-h-[100svh] flex flex-col justify-center px-6 sm:px-10 pt-24 sm:pt-0 pb-16 sm:pb-24">
-      <div id="hero-content" class="hero-hidden max-w-[68rem] mx-auto w-full flex flex-col sm:flex-row items-center justify-center gap-10 sm:gap-20">
-        <h1 class="fade-up text-[clamp(3rem,9vw,7rem)] font-semibold leading-[0.92] tracking-[-0.045em] text-center sm:text-left" style="--stagger:0">
+  <main id="main" class="relative z-10">
+
+    <section class="pt-40 sm:pt-52 pb-16 sm:pb-20 px-6 sm:px-10">
+      <div class="max-w-[68rem] mx-auto">
+        <h1 class="hero-name font-display text-[clamp(3rem,8vw,6rem)] font-bold leading-[0.92] tracking-[-0.04em]">
           Matthew<br>Swift
         </h1>
-        <div class="fade-up shrink-0" style="animation-delay:3s">
-          <div class="w-56 h-56 sm:w-72 sm:h-72 rounded-full overflow-hidden">
-            <img src="WileyPhoto (Compressed).png" alt="Matthew Swift" class="w-full h-full object-cover object-[center_22%] scale-[2.5]">
+        <p class="hero-role text-lg sm:text-xl text-muted font-light mt-4 sm:mt-6 tracking-[-0.01em]">
+          Software Engineer
+        </p>
+      </div>
+    </section>
+
+    <div class="max-w-[68rem] mx-auto px-6 sm:px-10"><div class="h-px bg-rule"></div></div>
+
+    <section id="about" class="py-20 sm:py-28 px-6 sm:px-10">
+      <div class="max-w-[68rem] mx-auto">
+        <h2 class="text-xs font-medium tracking-[0.1em] uppercase text-muted mb-10 sm:mb-12">About</h2>
+        <div class="flex flex-col sm:flex-row gap-10 sm:gap-16 items-start">
+          <div class="shrink-0">
+            <div class="w-40 h-40 sm:w-40 sm:h-40 rounded-2xl overflow-hidden">
+              <img src="./images/WileyPhoto (Compressed).png" alt="Matthew Swift" class="w-full h-full object-cover object-[center_30%] scale-[2.0]">
+            </div>
           </div>
+          <div class="max-w-2xl">
+            <p class="text-muted leading-[1.85] font-light">
+              Hi there! I am a Software Engineer originally from Vista, CA. My passion for programming started with my love for video games.
+              I loaded up the Unity game engine for the first time when I was 12 years old, following tutorials on YouTube to build simple games.
+              In high school, I took every programming class available and built a variety of projects in Java, JavaScript, and C#.
+              I went on to earn a Bachelor's degree in Computer Science from Point Loma Nazarene University,
+              where I improved my skills and explore different areas of software development apart from game development.
+              I love system design and architecture, and I am especially interested in solving annoying business problems.
+            </p>
+            <p class="text-muted leading-[1.85] font-light mt-5">
+              Currently building an iOS/Android application with Flutter!.
+            </p>
+            <div class="mt-10">
+              <p class="text-xs tracking-[0.1em] uppercase text-muted mb-3">Working with</p>
+              <p class="text-sm text-muted font-light leading-relaxed">
+                JavaScript, HTML, CSS, Tailwind, Python, Java, C#, Git, Docker, Node.js
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="mt-14 sm:mt-20 grid grid-cols-2 sm:grid-cols-[1fr_1.5fr_1fr] gap-2 sm:gap-3">
+          <div class="rounded-xl sm:rounded-2xl overflow-hidden h-44 sm:h-56">
+            <img src="images/gradPhoto.jpg" alt="Matthew graduation photo" class="w-full h-full object-cover object-[center_15%]" loading="lazy">
+          </div>
+          <div class="rounded-xl sm:rounded-2xl overflow-hidden col-span-2 sm:col-span-1 h-44 sm:h-56 order-last sm:order-none">
+            <img src="images/photoInKyoto.jpg" alt="Matthew and his brother visiting Fushimi Inari shrine in Kyoto, Japan" class="w-full h-full object-cover object-[center_75%]" loading="lazy">
+          </div>
+          <div class="rounded-xl sm:rounded-2xl overflow-hidden h-44 sm:h-56">
+            <img src="images/backpacking.jpg" alt="Matthew backpacking in the mountains" class="w-full h-full object-cover object-[center_55%]" loading="lazy">
+          </div>          
         </div>
       </div>
     </section>
 
-    <div class="max-w-[68rem] mx-auto px-6 sm:px-10"><div class="h-px bg-[#E6DBD0]"></div></div>
+    <div class="max-w-[68rem] mx-auto px-6 sm:px-10"><div class="h-px bg-rule"></div></div>
 
-    <!-- Projects -->
-    <section id="work" class="pt-12 sm:pt-16 pb-20 sm:pb-32 px-6 sm:px-10">
+    <section id="work" class="pt-16 pb-24 sm:pt-20 sm:pb-32 px-6 sm:px-10">
       <div class="max-w-[68rem] mx-auto">
-        <p class="reveal text-[0.65rem] sm:text-[0.7rem] tracking-[0.2em] uppercase text-[#8A7968] mb-12 sm:mb-16">Selected Work</p>
+        <h2 class="text-xs font-medium tracking-[0.1em] uppercase text-muted mb-10 sm:mb-14">Work</h2>
 
         <div>
           <a href="https://github.com/Dustrunner369/USGS-Earthquake-Visualizer"
-             class="project-row reveal group block py-6 sm:py-7 border-b border-[#18181d]"
+             data-project="earthquake" aria-haspopup="dialog"
+             class="project-row group block py-6 sm:py-7 border-b border-rule"
              target="_blank" rel="noopener noreferrer">
             <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-0">
-              <div class="flex items-baseline gap-5 sm:min-w-[280px]">
-                <span class="text-[0.65rem] text-[#C4B5A4] font-variant-numeric tabular-nums">01</span>
-                <h3 class="text-base sm:text-lg font-medium tracking-[-0.015em] group-hover:text-[#1A140E] transition-colors duration-300">Earthquake Visualizer</h3>
-              </div>
-              <p class="text-sm text-[#8A7968] font-light ml-9 sm:ml-0">Real-time USGS earthquake data mapped interactively</p>
-              <span class="hidden sm:block ml-auto text-[0.6rem] tracking-[0.14em] uppercase text-[#C4B5A4] pl-8">JS</span>
+              <h3 class="text-base sm:text-lg font-medium tracking-[-0.015em] group-hover:text-ink transition-colors duration-150 sm:min-w-[260px]">Earthquake Visualizer</h3>
+              <p class="text-sm text-muted font-light">Real-time USGS earthquake data mapped interactively</p>
+              <span class="hidden sm:block ml-auto text-xs text-muted pl-8" style="font-variant-numeric: tabular-nums">JS</span>
             </div>
           </a>
 
           <a href="https://github.com/Dustrunner369/PECWE-Calculator"
-             class="project-row reveal group block py-6 sm:py-7 border-b border-[#18181d]"
+             data-project="pecwe" aria-haspopup="dialog"
+             class="project-row group block py-6 sm:py-7 border-b border-rule"
              target="_blank" rel="noopener noreferrer">
             <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-0">
-              <div class="flex items-baseline gap-5 sm:min-w-[280px]">
-                <span class="text-[0.65rem] text-[#C4B5A4] font-variant-numeric tabular-nums">02</span>
-                <h3 class="text-base sm:text-lg font-medium tracking-[-0.015em] group-hover:text-[#1A140E] transition-colors duration-300">PECWE Calculator</h3>
-              </div>
-              <p class="text-sm text-[#8A7968] font-light ml-9 sm:ml-0">Calculator application built with Python and JavaScript</p>
-              <span class="hidden sm:block ml-auto text-[0.6rem] tracking-[0.14em] uppercase text-[#C4B5A4] pl-8">JS / PY</span>
+              <h3 class="text-base sm:text-lg font-medium tracking-[-0.015em] group-hover:text-ink transition-colors duration-150 sm:min-w-[260px]">PECWE Calculator</h3>
+              <p class="text-sm text-muted font-light">Calculator application built with Python and JavaScript</p>
+              <span class="hidden sm:block ml-auto text-xs text-muted pl-8" style="font-variant-numeric: tabular-nums">JS / PY</span>
             </div>
           </a>
-
         </div>
 
         <a href="https://github.com/Dustrunner369"
-           class="reveal inline-block mt-10 sm:mt-14 text-[0.65rem] sm:text-[0.7rem] tracking-[0.14em] uppercase text-[#8A7968] hover:text-[#2C2218] transition-colors duration-300"
+           class="inline-block mt-10 sm:mt-14 text-sm text-muted hover:text-ink transition-colors duration-150"
            target="_blank" rel="noopener noreferrer">
           All projects on GitHub &rarr;
         </a>
       </div>
     </section>
 
-    <div class="max-w-[68rem] mx-auto px-6 sm:px-10"><div class="h-px bg-[#E6DBD0]"></div></div>
+    <div class="max-w-[68rem] mx-auto px-6 sm:px-10"><div class="h-px bg-rule"></div></div>
 
-    <!-- About -->
-    <section id="about" class="py-20 sm:py-32 px-6 sm:px-10">
+    <section id="contact" class="py-16 sm:py-24 px-6 sm:px-10">
       <div class="max-w-[68rem] mx-auto">
-        <div class="grid sm:grid-cols-[140px_1fr] lg:grid-cols-[180px_1fr] gap-8 sm:gap-16">
-          <p class="reveal text-[0.65rem] sm:text-[0.7rem] tracking-[0.2em] uppercase text-[#8A7968] sm:pt-1">About</p>
-          <div class="max-w-2xl">
-            <div class="reveal mb-10">
-              <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full overflow-hidden">
-                <img src="WileyPhoto (Compressed).png" alt="Matthew Swift" class="w-full h-full object-cover object-[center_22%] scale-[2.5]">
-              </div>
-            </div>
-            <p class="reveal text-[#7A6B5A] leading-[1.85] font-light">
-              Hi there! I am a Software Engineer originally from Vista, CA. My passion for programming started with my love for video games. 
-              I loaded up the Unity game engine for the first time when I was 12 years old, following tutorials on YouTube to build simple games.
-              In high school, I took every programming class available and built a variety of projects in Java, JavaScript, and C#. 
-              I went on to earn a Bachelor's degree in Computer Science from Point Loma Nazarene University, 
-              where I improved my skills and explore different areas of software development apart from game development.
-              I love system design and architecture, and I am especially interested in automating repetitive tasks and building tools that make people's lives easier.
-            </p>
-            <p class="reveal text-[#7A6B5A] leading-[1.85] font-light mt-5">
-              Currently experimenting with OpenClaw and building AI agents.
-            </p>
-            <div class="reveal mt-10">
-              <p class="text-[0.65rem] tracking-[0.2em] uppercase text-[#C4B5A4] mb-3">Working with</p>
-              <p class="text-sm text-[#8A7968] font-light leading-relaxed">
-                JavaScript, HTML, CSS, Tailwind, Python, Java, C#, Git, Docker, Node.js
-              </p>
-            </div>
-            </div>
-          </div>
+        <h2 class="text-xs font-medium tracking-[0.1em] uppercase text-muted mb-10 sm:mb-12">Contact</h2>
+        <p class="text-muted font-light max-w-md leading-[1.85] mb-8">
+          I would love to connect! Please reach out using any of the platforms below.
+        </p>
+        <div class="space-y-3">
+          <a href="mailto:matthewswift369@gmail.com"
+             class="block text-sm tracking-[-0.01em] hover:text-ink transition-colors duration-150">
+            matthewswift369@gmail.com
+          </a>
+          <a href="https://github.com/Dustrunner369"
+             class="block text-sm text-muted hover:text-ink transition-colors duration-150"
+             target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://www.linkedin.com/in/matthewswift369"
+             class="block text-sm text-muted hover:text-ink transition-colors duration-150"
+             target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href="Resume v3.4.pdf"
+             class="block text-sm text-muted hover:text-ink transition-colors duration-150"
+             download>Resume &darr;</a>
         </div>
       </div>
     </section>
 
-    <div class="max-w-[68rem] mx-auto px-6 sm:px-10"><div class="h-px bg-[#E6DBD0]"></div></div>
+  </main>
 
-    <!-- Contact -->
-    <section id="contact" class="py-20 sm:py-32 px-6 sm:px-10">
-      <div class="max-w-[68rem] mx-auto">
-        <div class="grid sm:grid-cols-[140px_1fr] lg:grid-cols-[180px_1fr] gap-8 sm:gap-16">
-          <p class="reveal text-[0.65rem] sm:text-[0.7rem] tracking-[0.2em] uppercase text-[#8A7968] sm:pt-1">Contact</p>
-          <div>
-            <p class="reveal text-[#7A6B5A] font-light max-w-md leading-[1.85] mb-8">
-              I would love to connect! Please reach out using any of the platforms below.
-            </p>
-            <div class="reveal space-y-3">
-              <a href="mailto:matthewswift369@gmail.com"
-                 class="block text-sm tracking-[-0.01em] hover:text-[#1A140E] transition-colors duration-300">
-                matthewswift369@gmail.com
-              </a>
-              <a href="https://github.com/Dustrunner369"
-                 class="block text-sm text-[#8A7968] hover:text-[#2C2218] transition-colors duration-300"
-                 target="_blank" rel="noopener noreferrer">GitHub</a>
-              <a href="https://www.linkedin.com/in/matthewswift369"
-                 class="block text-sm text-[#8A7968] hover:text-[#2C2218] transition-colors duration-300"
-                 target="_blank" rel="noopener noreferrer">LinkedIn</a>
-              <a href="Resume v3.3.pdf"
-                 class="block text-sm text-[#8A7968] hover:text-[#2C2218] transition-colors duration-300"
-                 download>Resume &darr;</a>
-            </div>
+  <footer class="relative z-10 px-6 sm:px-10 py-8 border-t border-rule">
+    <div class="max-w-[68rem] mx-auto flex items-center justify-between text-xs text-muted">
+      <span>&copy; 2026</span>
+      <span>Matthew Swift</span>
+    </div>
+  </footer>
+
+  <div id="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <div id="modal-backdrop" aria-hidden="true"></div>
+    <div id="modal-card" class="relative w-full max-w-2xl bg-paper-2 border border-rule rounded-2xl overflow-hidden" style="box-shadow: var(--shadow-modal)">
+      <button id="modal-close" aria-label="Close project details"
+              class="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-paper text-muted hover:text-ink transition-colors duration-150">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="flex flex-col h-[min(90svh,720px)]">
+        <div class="relative bg-paper-3 shrink-0 h-1/3 overflow-hidden rounded-t-2xl modal-img-area">
+          <img id="modal-img" alt="" class="absolute inset-0 w-full h-full object-cover">
+          <div id="modal-img-fallback" class="absolute inset-0 hidden items-center justify-center">
+            <span id="modal-img-fallback-num" class="text-[4.5rem] font-display font-semibold tracking-[-0.045em] text-muted"></span>
           </div>
         </div>
+        <div class="p-7 sm:p-10 flex flex-col flex-1 overflow-y-auto">
+          <p id="modal-tech" class="text-xs tracking-[0.1em] uppercase text-muted mb-3"></p>
+          <h3 id="modal-title" class="font-display text-xl sm:text-2xl font-medium tracking-[-0.02em] mb-4"></h3>
+          <p id="modal-desc" class="text-sm text-muted leading-[1.85] font-light"></p>
+          <a id="modal-github" href="#" target="_blank" rel="noopener noreferrer"
+             class="mt-auto pt-8 inline-block text-sm text-muted hover:text-ink transition-colors duration-150">
+            View source on GitHub &rarr;
+          </a>
+        </div>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <!-- Footer -->
-    <footer class="px-6 sm:px-10 py-8 border-t border-[#18181d]">
-      <div class="max-w-[68rem] mx-auto flex items-center justify-between text-[0.6rem] tracking-[0.12em] uppercase text-[#C4B5A4]">
-        <span>&copy; 2026</span>
-        <span>Matthew Swift</span>
-      </div>
-    </footer>
-
+  <div id="img-lightbox" aria-hidden="true">
+    <img id="lightbox-img" alt="">
   </div>
 
   <script>
-    // Typewriter intro
-    (function () {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Theme toggle
+    (function() {
+      var toggle = document.getElementById('theme-toggle');
+      var html = document.documentElement;
 
-      var overlay = document.getElementById('intro-overlay');
-      var typewriter = document.getElementById('typewriter');
-      var hero = document.getElementById('hero-content');
-      var text = "Hi! I'm";
-      var i = 0;
-      var speed = 90;
-
-      function type() {
-        if (i < text.length) {
-          typewriter.insertBefore(
-            document.createTextNode(text.charAt(i)),
-            typewriter.querySelector('.cursor')
-          );
-          i++;
-          setTimeout(type, speed);
-        } else {
-          setTimeout(function () {
-            overlay.classList.add('fade-out');
-            hero.classList.remove('hero-hidden');
-            hero.classList.add('hero-visible');
-            setTimeout(function () { overlay.remove(); }, 700);
-          }, 600);
-        }
+      function sync() {
+        toggle.setAttribute('aria-checked', html.getAttribute('data-theme') === 'light' ? 'true' : 'false');
       }
+      sync();
 
-      setTimeout(type, 400);
-    })();
+      toggle.addEventListener('click', function() {
+        var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        sync();
+      });
 
-    // Scroll reveal
-    (function () {
-      var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-
-      document.querySelectorAll('.reveal').forEach(function (el) {
-        observer.observe(el);
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+        if (!localStorage.getItem('theme')) {
+          html.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+          sync();
+        }
       });
     })();
 
-    // Subtle dot field canvas
-    (function () {
+    // Nav scroll
+    (function() {
+      var nav = document.getElementById('nav');
+      window.addEventListener('scroll', function() {
+        if (window.scrollY > 80) {
+          nav.classList.add('is-scrolled');
+        } else {
+          nav.classList.remove('is-scrolled');
+        }
+      }, { passive: true });
+    })();
+
+    // Noise-driven particle canvas
+    (function() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
       var canvas = document.getElementById('canvas-bg');
       var ctx = canvas.getContext('2d');
-      var w, h, cols, rows;
-      var spacing = 56;
-      var radius = 0.8;
+      var w, h, particles;
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function noiseHash(x, y) {
+        var n = x * 374761393 + y * 668265263;
+        n = (n ^ (n >> 13)) * 1274126177;
+        n = n ^ (n >> 16);
+        return (n & 0x7fffffff) / 0x7fffffff;
+      }
+
+      function smoothstep(t) { return t * t * (3 - 2 * t); }
+
+      function noise2D(x, y) {
+        var xi = Math.floor(x), yi = Math.floor(y);
+        var xf = x - xi, yf = y - yi;
+        var u = smoothstep(xf), v = smoothstep(yf);
+        var n00 = noiseHash(xi, yi), n10 = noiseHash(xi + 1, yi);
+        var n01 = noiseHash(xi, yi + 1), n11 = noiseHash(xi + 1, yi + 1);
+        return (n00 * (1 - u) + n10 * u) * (1 - v) +
+               (n01 * (1 - u) + n11 * u) * v;
+      }
+
+      function fbm(x, y, oct) {
+        var val = 0, amp = 0.5, freq = 1;
+        for (var i = 0; i < oct; i++) {
+          val += amp * noise2D(x * freq, y * freq);
+          amp *= 0.5; freq *= 2;
+        }
+        return val;
+      }
+
+      function initParticles() {
+        var count = Math.min(180, Math.max(60, Math.floor(w * h / 9000)));
+        particles = [];
+        for (var i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: 0, vy: 0,
+            size: 0.7 + Math.random() * 1.1,
+            alpha: 0.06 + Math.random() * 0.1
+          });
+        }
+      }
 
       function resize() {
         w = window.innerWidth;
@@ -339,38 +585,204 @@
         canvas.style.width = w + 'px';
         canvas.style.height = h + 'px';
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        cols = Math.ceil(w / spacing) + 2;
-        rows = Math.ceil(h / spacing) + 2;
+        initParticles();
       }
 
       resize();
       window.addEventListener('resize', resize);
 
+      var SCALE = 0.003;
+      var FORCE = 0.25;
+      var DAMP = 0.96;
+      var MAX_V = 1.0;
+
       function draw(time) {
-        var t = time * 0.0003;
+        var t = time * 0.00012;
         ctx.clearRect(0, 0, w, h);
 
-        for (var i = 0; i < cols; i++) {
-          for (var j = 0; j < rows; j++) {
-            var bx = i * spacing;
-            var by = j * spacing;
+        var isDark = document.documentElement.getAttribute('data-theme') !== 'light';
 
-            var ox = Math.sin(bx * 0.007 + t * 1.1) * Math.cos(by * 0.005 + t * 0.6) * 10;
-            var oy = Math.cos(by * 0.007 + t * 0.9) * Math.sin(bx * 0.005 + t * 0.4) * 10;
+        for (var i = 0; i < particles.length; i++) {
+          var p = particles[i];
+          var angle = fbm(p.x * SCALE + t, p.y * SCALE + t * 0.7, 3) * Math.PI * 4;
 
-            var alpha = 0.07 + Math.sin(bx * 0.009 + by * 0.009 + t * 1.4) * 0.035;
+          p.vx += Math.cos(angle) * FORCE;
+          p.vy += Math.sin(angle) * FORCE;
+          p.vx *= DAMP;
+          p.vy *= DAMP;
 
-            ctx.beginPath();
-            ctx.arc(bx + ox, by + oy, radius, 0, 6.2832);
-            ctx.fillStyle = 'rgba(160,135,105,' + alpha + ')';
-            ctx.fill();
+          var spd = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+          if (spd > MAX_V) {
+            p.vx = (p.vx / spd) * MAX_V;
+            p.vy = (p.vy / spd) * maxV;
           }
+
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+          if (p.y < -10) p.y = h + 10;
+          if (p.y > h + 10) p.y = -10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, 6.2832);
+          ctx.fillStyle = isDark
+            ? 'rgba(160, 165, 175, ' + p.alpha + ')'
+            : 'rgba(70, 75, 85, ' + (p.alpha * 0.7) + ')';
+          ctx.fill();
         }
 
         requestAnimationFrame(draw);
       }
 
       requestAnimationFrame(draw);
+    })();
+
+    // Project modal
+    (function() {
+      var PROJECTS = {
+        earthquake: {
+          num: '01',
+          title: 'Earthquake Visualizer',
+          tech: 'JavaScript · USGS Live Data',
+          image: 'images/earthquake-visualizer.gif',
+          alt: 'Earthquake Visualizer showing recent earthquakes plotted on an interactive world map',
+          description: 'An interactive world map showing earthquakes as they happen. The app pulls live data straight from the U.S. Geological Survey and plots each quake with markers sized and colored by magnitude, so at a glance you can see where the planet is shaking and how hard. Clicking a marker reveals the details: location, depth, and when it happened.',
+          github: 'https://github.com/Dustrunner369/USGS-Earthquake-Visualizer'
+        },
+        pecwe: {
+          num: '02',
+          title: 'PECWE Calculator',
+          tech: 'Python · JavaScript · NVD / EPSS Data',
+          image: 'images/pecwe-calculator.gif',
+          alt: 'PECWE Calculator interface displaying vulnerability risk scores',
+          description: 'A tool that helps answer one of the hardest questions in security: with thousands of known software vulnerabilities, which ones should a team fix first? The calculator combines public vulnerability data from the National Vulnerability Database with real-world exploit-prediction scores to produce a practical risk rating, turning an overwhelming list into a clear set of priorities.',
+          github: 'https://github.com/Dustrunner369/PECWE-Calculator'
+        }
+      };
+
+      var modal = document.getElementById('project-modal');
+      if (!modal) return;
+
+      var backdrop = document.getElementById('modal-backdrop');
+      var closeBtn = document.getElementById('modal-close');
+      var card = document.getElementById('modal-card');
+      var img = document.getElementById('modal-img');
+      var fallback = document.getElementById('modal-img-fallback');
+      var fallbackNum = document.getElementById('modal-img-fallback-num');
+      var titleEl = document.getElementById('modal-title');
+      var techEl = document.getElementById('modal-tech');
+      var descEl = document.getElementById('modal-desc');
+      var githubEl = document.getElementById('modal-github');
+      var lastFocused = null;
+      var closeTimer = null;
+      var lightbox = document.getElementById('img-lightbox');
+      var lightboxImg = document.getElementById('lightbox-img');
+      var imgArea = card.querySelector('.modal-img-area');
+
+      function openLightbox() {
+        if (!img.src || img.style.display === 'none') return;
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add('is-open');
+        lightbox.setAttribute('aria-hidden', 'false');
+        void lightbox.offsetWidth;
+        lightbox.classList.add('is-visible');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('is-visible');
+        lightbox.setAttribute('aria-hidden', 'true');
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setTimeout(function() {
+          lightbox.classList.remove('is-open');
+          lightboxImg.removeAttribute('src');
+        }, reduced ? 0 : 300);
+      }
+
+      imgArea.addEventListener('click', openLightbox);
+      lightbox.addEventListener('click', closeLightbox);
+
+      img.addEventListener('error', function() {
+        if (!img.getAttribute('src')) return;
+        img.style.display = 'none';
+        fallback.classList.remove('hidden');
+        fallback.classList.add('flex');
+      });
+
+      function openModal(key) {
+        var p = PROJECTS[key];
+        if (!p) return;
+        if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+
+        titleEl.textContent = p.title;
+        techEl.textContent = p.tech;
+        descEl.textContent = p.description;
+        githubEl.href = p.github;
+        fallbackNum.textContent = p.num;
+
+        fallback.classList.add('hidden');
+        fallback.classList.remove('flex');
+        img.style.display = '';
+        img.alt = p.alt;
+        img.src = p.image;
+
+        lastFocused = document.activeElement;
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+
+        void modal.offsetWidth;
+        modal.classList.add('is-visible');
+
+        closeBtn.focus();
+        document.addEventListener('keydown', onKeydown);
+      }
+
+      function closeModal() {
+        modal.classList.remove('is-visible');
+        modal.setAttribute('aria-hidden', 'true');
+        document.removeEventListener('keydown', onKeydown);
+        document.body.style.overflow = '';
+
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        closeTimer = setTimeout(function() {
+          modal.classList.remove('is-open');
+          img.removeAttribute('src');
+          closeTimer = null;
+        }, reduced ? 0 : 300);
+
+        if (lastFocused && lastFocused.focus) lastFocused.focus();
+      }
+
+      function onKeydown(e) {
+        if (e.key === 'Escape') {
+          if (lightbox.classList.contains('is-open')) { closeLightbox(); }
+          else { closeModal(); }
+          return;
+        }
+        if (e.key === 'Tab') {
+          var focusables = card.querySelectorAll('button, a[href]');
+          if (!focusables.length) return;
+          var first = focusables[0], last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault(); last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault(); first.focus();
+          }
+        }
+      }
+
+      backdrop.addEventListener('click', closeModal);
+      closeBtn.addEventListener('click', closeModal);
+
+      document.querySelectorAll('[data-project]').forEach(function(link) {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          openModal(link.getAttribute('data-project'));
+        });
+      });
     })();
   </script>
 
